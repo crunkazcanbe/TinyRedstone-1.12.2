@@ -1,0 +1,24 @@
+{
+  "type": "forge:ore_shaped",
+  "pattern": [
+    "ISI",
+    "IRI",
+    " I "
+  ],
+  "key": {
+    "S": {
+      "type": "forge:ore_dict",
+      "ore": "itemSilicon"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:repeater"
+    }
+  },
+  "result": {
+    "item": "tinyredstone:tiny_super_repeater",
+    "count": 8
+  }
+}

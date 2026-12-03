@@ -10,7 +10,7 @@ import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
 
 public class ModNetworkHandler {
-    private static SimpleNetworkWrapper INSTANCE;
+    public static SimpleNetworkWrapper INSTANCE;
 
     public static void registerMessages() {
         INSTANCE = NetworkRegistry.INSTANCE.newSimpleChannel("tinyredstone");
@@ -37,6 +37,7 @@ public class ModNetworkHandler {
         INSTANCE.registerMessage(ValidTinyBlockCacheSync.ServerHandler.class, ValidTinyBlockCacheSync.class, 10, Side.SERVER);
 
         INSTANCE.registerMessage(LogicGateConfigSync.Handler.class, LogicGateConfigSync.class, 11, Side.SERVER);
+        INSTANCE.registerMessage(com.dannyandson.tinyredstone.blocks.chopper.ChopperTypeSync.Handler.class, com.dannyandson.tinyredstone.blocks.chopper.ChopperTypeSync.class, 12, Side.SERVER);
     }
 
     public static void sendToClient(IMessage packet, EntityPlayerMP player) {

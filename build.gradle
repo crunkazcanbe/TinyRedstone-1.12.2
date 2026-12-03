@@ -16,9 +16,9 @@ apply plugin: 'net.minecraftforge.gradle'
 
 tasks.withType(JavaCompile) { options.encoding = 'UTF-8' }
 
-version = '1.12.2-0.1.0'
+version = '0.2.0'
 group = 'com.dannyandson.tinyredstone'
-archivesBaseName = 'tinyredstone-1.12.2'
+archivesBaseName = 'Tiny_Redstone_Legacy'
 
 sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8'
 
@@ -42,11 +42,20 @@ processResources {
     }
 }
 
+// MCP-named jar for add-ons (Tiny Gates Legacy, TinyCreate Legacy) to compile against
+task devJar(type: Jar) {
+    classifier = 'dev'
+    from sourceSets.main.output
+}
+build.dependsOn devJar
+
 jar {
+    from('LICENSE') { into 'META-INF' }
+    from('NOTICE.md') { into 'META-INF' }
     manifest {
         attributes([
             'Specification-Title'   : 'tinyredstone',
-            'Specification-Vendor'  : 'dannyandson (backport: Pride)',
+            'Specification-Vendor'  : 'dannyandson (1.12.2 port: Pride)',
             'Specification-Version' : '1',
             'Implementation-Title'  : project.name,
             'Implementation-Version': "${version}",

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "tinyredstone:tiny_redstone"
+    },
+    {
+      "item": "tinyredstone:tiny_redstone"
+    }
+  ],
+  "result": {
+    "item": "tinyredstone:blueprint"
+  }
+}

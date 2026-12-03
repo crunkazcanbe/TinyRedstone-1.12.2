@@ -175,7 +175,9 @@ public class PanelCellPos {
             EnumFacing direction = panelTile.getDirectionFromSide(side);
             TileEntity te = panelTile.getWorld().getTileEntity(panelTile.getPos().offset(direction));
 
-            if (te instanceof PanelTile)
+            // a panel being broken keeps its tile entity for a moment while its block is already air
+            if (te instanceof PanelTile && te.getWorld().getBlockState(te.getPos()).getBlock() instanceof PanelBlock
+                    && panelTile.getWorld().getBlockState(panelTile.getPos()).getBlock() instanceof PanelBlock)
             {
                 PanelTile panelTile2 = (PanelTile) te;
                 boolean panel2HasBase = panelTile2.hasBase();

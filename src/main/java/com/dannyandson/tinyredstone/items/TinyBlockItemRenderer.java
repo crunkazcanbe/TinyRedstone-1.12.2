@@ -28,6 +28,14 @@ public class TinyBlockItemRenderer extends TileEntityItemStackRenderer {
 
         // PORT-TODO: 1.16 looked up a per-block texture override via the dropped codec system.
         //            For v0.1 tiny blocks just use their default texture.
+        TextureAtlasSprite[] made = null;
+        if (stack.hasTagCompound() && stack.getTagCompound().getCompoundTag("made_from").hasKey("namespace")) {
+            net.minecraft.nbt.NBTTagCompound mf = stack.getTagCompound().getCompoundTag("made_from");
+            made = com.dannyandson.tinyredstone.blocks.MadeFrom.sprites(new net.minecraft.util.ResourceLocation(mf.getString("namespace"), mf.getString("path")), mf.getInteger("meta"));
+        }
+        if (made != null) {
+            sprite_top = made[0]; sprite_front = made[1]; sprite_right = made[2]; sprite_back = made[3]; sprite_left = made[4]; sprite_bottom = made[5];
+        } else
         sprite_top=sprite_front=sprite_right=sprite_back=sprite_left=sprite_bottom = RenderHelper.getSprite(isTransparent ? TransparentBlock.TEXTURE_TRANSPARENT_BLOCK : TinyBlock.TEXTURE_TINY_BLOCK);
 
         float alpha = isTransparent ? .99f : 1.0f;

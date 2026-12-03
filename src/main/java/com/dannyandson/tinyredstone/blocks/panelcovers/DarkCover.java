@@ -23,6 +23,7 @@ public class DarkCover implements IPanelCover {
 
     public static ResourceLocation TEXTURE_DEFAULT_COVER = new ResourceLocation(TinyRedstone.MODID,"block/dark_cover");
     protected ResourceLocation madeFrom;
+    protected int madeFromMeta = 0;
     protected TextureAtlasSprite sprite_top, sprite_front, sprite_right, sprite_back, sprite_left, sprite_bottom;
 
     private float x1 = 0, x2 = 1, y1 = 0, y2 = 1;
@@ -38,10 +39,14 @@ public class DarkCover implements IPanelCover {
         if (sprite_top == null) {
             // PORT-TODO: 1.16 looked up a per-block texture override via the dropped codec system.
             //            For v0.1 covers just use their default texture.
+            TextureAtlasSprite[] s = madeFrom == null ? null : com.dannyandson.tinyredstone.blocks.MadeFrom.sprites(madeFrom, madeFromMeta);
+            if (s != null) {
+                sprite_top = s[0]; sprite_front = s[1]; sprite_right = s[2]; sprite_back = s[3]; sprite_left = s[4]; sprite_bottom = s[5];
+            } else
             sprite_top = sprite_front = sprite_right = sprite_back = sprite_left = sprite_bottom = RenderHelper.getSprite(getDefaultResourceLocation());
         }
 
-        int drawColor = color;
+        int drawColor = madeFrom != null ? 0xFFFFFF : color; // upstream: camouflage covers are not tinted
 
         Minecraft.getMinecraft().getTextureManager().bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
         GlStateManager.pushMatrix();
@@ -131,6 +136,8 @@ public class DarkCover implements IPanelCover {
             NBTTagCompound madeFromTag = itemNBT.getCompoundTag("made_from");
             if (madeFromTag.hasKey("namespace")) {
                 this.madeFrom = new ResourceLocation(madeFromTag.getString("namespace"), madeFromTag.getString("path"));
+                this.madeFromMeta = madeFromTag.getInteger("meta");
+                this.sprite_top = null;
             }
         }
 
@@ -152,6 +159,7 @@ public class DarkCover implements IPanelCover {
         if (this.madeFrom!=null) {
             nbt.setString("made_from_namespace",this.madeFrom.getResourceDomain());
             nbt.setString("made_from_path",this.madeFrom.getResourcePath());
+            nbt.setInteger("made_from_meta",this.madeFromMeta);
         }
         return nbt;
     }
@@ -159,16 +167,18 @@ public class DarkCover implements IPanelCover {
     @Override
     public void readNBT(NBTTagCompound compoundNBT) {
         if (compoundNBT.hasKey("made_from_namespace"))
+        {
             this.madeFrom=new ResourceLocation(compoundNBT.getString("made_from_namespace"),compoundNBT.getString("made_from_path"));
+            this.madeFromMeta=compoundNBT.getInteger("made_from_meta");
+            this.sprite_top = null;
+        }
     }
 
 
     @Override
     public NBTTagCompound getItemTag() {
         if (this.madeFrom != null) {
-            NBTTagCompound madeFromTag = new NBTTagCompound();
-            madeFromTag.setString("namespace", this.madeFrom.getResourceDomain());
-            madeFromTag.setString("path", this.madeFrom.getResourcePath());
+            NBTTagCompound madeFromTag = com.dannyandson.tinyredstone.blocks.MadeFrom.tag(this.madeFrom, this.madeFromMeta);
             NBTTagCompound itemTag = new NBTTagCompound();
             itemTag.setTag("made_from", madeFromTag);
             return itemTag;

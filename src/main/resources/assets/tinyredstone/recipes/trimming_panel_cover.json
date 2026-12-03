@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " a ",
+    "S S"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stone_slab",
+      "data": 0
+    },
+    "a": {
+      "item": "minecraft:wooden_axe"
+    }
+  },
+  "result": {
+    "item": "tinyredstone:trim_panel_cover",
+    "count": 3
+  }
+}

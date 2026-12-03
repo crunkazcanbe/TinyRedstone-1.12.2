@@ -28,6 +28,8 @@ public class Registration {
     // 1.12.2: plain static fields, populated during RegistryEvent.Register.
     public static PanelBlock REDSTONE_PANEL_BLOCK;
     public static Item REDSTONE_PANEL_ITEM;
+    public static com.dannyandson.tinyredstone.blocks.chopper.ChopperBlock CHOPPER_BLOCK;
+    public static Item CHOPPER_ITEM;
 
     public static Item TINY_SOLID_BLOCK;
     public static Item TINY_TRANSPARENT_BLOCK;
@@ -80,6 +82,12 @@ public class Registration {
         REDSTONE_PANEL_BLOCK.setCreativeTab(ModSetup.ITEM_GROUP);
 
         event.getRegistry().register(REDSTONE_PANEL_BLOCK);
+
+        CHOPPER_BLOCK = new com.dannyandson.tinyredstone.blocks.chopper.ChopperBlock();
+        CHOPPER_BLOCK.setRegistryName(new ResourceLocation(TinyRedstone.MODID, "block_chopper"))
+                .setUnlocalizedName(TinyRedstone.MODID + ".block_chopper").setCreativeTab(ModSetup.ITEM_GROUP);
+        event.getRegistry().register(CHOPPER_BLOCK);
+        GameRegistry.registerTileEntity(com.dannyandson.tinyredstone.blocks.chopper.ChopperTile.class, new ResourceLocation(TinyRedstone.MODID, "block_chopper"));
 
         // TileEntities are registered here (block phase) in 1.12.2.
         GameRegistry.registerTileEntity(PanelTile.class, new ResourceLocation(TinyRedstone.MODID, "redstone_panel"));
@@ -147,8 +155,12 @@ public class Registration {
         event.getRegistry().register(TINY_NOTE_BLOCK);
         event.getRegistry().register(LOGIC_GATE);
 
+        CHOPPER_ITEM = new net.minecraft.item.ItemBlock(CHOPPER_BLOCK).setRegistryName(CHOPPER_BLOCK.getRegistryName());
+        event.getRegistry().register(CHOPPER_ITEM);
         event.getRegistry().register(BLUEPRINT);
         event.getRegistry().register(SILICON);
+        // 1.12.2: the c:silicon tag becomes the "itemSilicon" ore dictionary name (recipes use forge:ore_dict).
+        net.minecraftforge.oredict.OreDictionary.registerOre("itemSilicon", SILICON);
         event.getRegistry().register(SILICON_COMPOUND);
         event.getRegistry().register(REDSTONE_WRENCH);
         event.getRegistry().register(TINY_COLOR_SELECTOR);
@@ -217,6 +229,7 @@ public class Registration {
         registerModel(TINY_REDSTONE_BRIDGE);
         registerModel(TINY_NOTE_BLOCK);
         registerModel(LOGIC_GATE);
+        registerModel(CHOPPER_ITEM);
         registerModel(BLUEPRINT);
         registerModel(SILICON);
         registerModel(SILICON_COMPOUND);

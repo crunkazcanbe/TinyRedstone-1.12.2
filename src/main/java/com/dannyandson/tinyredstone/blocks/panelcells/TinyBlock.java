@@ -24,6 +24,7 @@ public class TinyBlock implements IPanelCell, IColorablePanelCell, IPanelCellInf
     protected int strongSignalStrength = 0;
     protected int color= EnumDyeColor.WHITE.getColorValue();
     protected ResourceLocation madeFrom;
+    protected int madeFromMeta = 0;
     protected TextureAtlasSprite sprite_top, sprite_front, sprite_right, sprite_back, sprite_left, sprite_bottom;
 
     /**
@@ -35,6 +36,10 @@ public class TinyBlock implements IPanelCell, IColorablePanelCell, IPanelCellInf
         if (sprite_top==null) {
             // PORT-TODO: 1.16 looked up a per-block texture override via the dropped codec system.
             //            For v0.1 tiny blocks just use their default texture.
+            TextureAtlasSprite[] s = madeFrom == null ? null : com.dannyandson.tinyredstone.blocks.MadeFrom.sprites(madeFrom, madeFromMeta);
+            if (s != null) {
+                sprite_top = s[0]; sprite_front = s[1]; sprite_right = s[2]; sprite_back = s[3]; sprite_left = s[4]; sprite_bottom = s[5];
+            } else
             sprite_top=sprite_front=sprite_right=sprite_back=sprite_left=sprite_bottom=RenderHelper.getSprite(TEXTURE_TINY_BLOCK);
         }
 
@@ -61,6 +66,8 @@ public class TinyBlock implements IPanelCell, IColorablePanelCell, IPanelCellInf
             NBTTagCompound madeFromTag = itemNBT.getCompoundTag("made_from");
             if (madeFromTag.hasKey("namespace")) {
                 this.madeFrom = new ResourceLocation(madeFromTag.getString("namespace"), madeFromTag.getString("path"));
+                this.madeFromMeta = madeFromTag.getInteger("meta");
+                this.sprite_top = null;
             }
         }
 
@@ -176,6 +183,7 @@ public class TinyBlock implements IPanelCell, IColorablePanelCell, IPanelCellInf
         if (this.madeFrom!=null) {
             nbt.setString("made_from_namespace",this.madeFrom.getResourceDomain());
             nbt.setString("made_from_path",this.madeFrom.getResourcePath());
+            nbt.setInteger("made_from_meta",this.madeFromMeta);
         }
         return nbt;
     }
@@ -186,7 +194,11 @@ public class TinyBlock implements IPanelCell, IColorablePanelCell, IPanelCellInf
         this.weakSignalStrength=compoundNBT.getInteger("weak");
         this.color=compoundNBT.getInteger("color");
         if (compoundNBT.hasKey("made_from_namespace"))
+        {
             this.madeFrom=new ResourceLocation(compoundNBT.getString("made_from_namespace"),compoundNBT.getString("made_from_path"));
+            this.madeFromMeta=compoundNBT.getInteger("made_from_meta");
+            this.sprite_top = null;
+        }
     }
 
     @Override
@@ -197,9 +209,7 @@ public class TinyBlock implements IPanelCell, IColorablePanelCell, IPanelCellInf
     @Override
     public NBTTagCompound getItemTag() {
         if (this.madeFrom != null) {
-            NBTTagCompound madeFromTag = new NBTTagCompound();
-            madeFromTag.setString("namespace", this.madeFrom.getResourceDomain());
-            madeFromTag.setString("path", this.madeFrom.getResourcePath());
+            NBTTagCompound madeFromTag = com.dannyandson.tinyredstone.blocks.MadeFrom.tag(this.madeFrom, this.madeFromMeta);
             NBTTagCompound itemTag = new NBTTagCompound();
             itemTag.setTag("made_from", madeFromTag);
             return itemTag;

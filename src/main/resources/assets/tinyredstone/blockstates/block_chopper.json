@@ -1,7 +1,7 @@
 {
   "variants": {
-    "": {
-      "model": "tinyredstone:block/block_chopper"
+    "normal": {
+      "model": "tinyredstone:block_chopper"
     }
   }
 }

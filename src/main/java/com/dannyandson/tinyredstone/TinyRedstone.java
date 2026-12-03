@@ -13,11 +13,11 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Mod(modid = TinyRedstone.MODID, name = TinyRedstone.NAME, version = TinyRedstone.VERSION)
+@Mod(modid = TinyRedstone.MODID, name = TinyRedstone.NAME, version = TinyRedstone.VERSION, acceptedMinecraftVersions = "[1.12.2]")
 public class TinyRedstone {
     public static final String MODID = "tinyredstone";
-    public static final String NAME = "Tiny Redstone";
-    public static final String VERSION = "1.12.2-0.1.0";
+    public static final String NAME = "Tiny Redstone Legacy";
+    public static final String VERSION = "0.2.0";
 
     // Directly reference a log4j logger.
     public static final Logger LOGGER = LogManager.getLogger();

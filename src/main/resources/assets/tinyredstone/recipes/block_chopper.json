@@ -1,0 +1,27 @@
+{
+  "type": "forge:ore_shaped",
+  "pattern": [
+    " i ",
+    "iai",
+    "SRS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stone",
+      "data": 0
+    },
+    "i": {
+      "type": "forge:ore_dict",
+      "ore": "itemSilicon"
+    },
+    "a": {
+      "item": "minecraft:wooden_axe"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "tinyredstone:block_chopper"
+  }
+}

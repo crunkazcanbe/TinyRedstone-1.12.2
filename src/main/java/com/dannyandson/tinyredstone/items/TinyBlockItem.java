@@ -20,14 +20,14 @@ public class TinyBlockItem extends PanelCellItem {
             NBTTagCompound itemNBT = stack.getTagCompound();
             NBTTagCompound madeFromTag = itemNBT.getCompoundTag("made_from");
             if (madeFromTag.hasKey("namespace")) {
-                fromBlockName = (new TextComponentTranslation("block." + madeFromTag.getString("namespace") + "." + madeFromTag.getString("path"))).getFormattedText();
+                fromBlockName = com.dannyandson.tinyredstone.blocks.MadeFrom.displayName(new net.minecraft.util.ResourceLocation(madeFromTag.getString("namespace"), madeFromTag.getString("path")), madeFromTag.getInteger("meta"));
             }
         }
         if (fromBlockName==null){
             if (stack.getItem()== Registration.TINY_SOLID_BLOCK){
-                    fromBlockName = new TextComponentTranslation("block.minecraft.white_wool").getFormattedText();
+                    fromBlockName = new TextComponentTranslation("tile.cloth.white.name").getFormattedText();
             } else if (stack.getItem()== Registration.TINY_TRANSPARENT_BLOCK){
-                fromBlockName = new TextComponentTranslation("block.minecraft.glass").getFormattedText();
+                fromBlockName = new TextComponentTranslation("tile.glass.name").getFormattedText();
             }
         }
         return thisName + " (" + fromBlockName + ")";

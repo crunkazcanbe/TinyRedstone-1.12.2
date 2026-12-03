@@ -24,6 +24,8 @@ public class ModSetup {
     public void init(final FMLInitializationEvent event) {
         Registration.registerPanelCells();
         ModNetworkHandler.registerMessages();
+        net.minecraftforge.fml.common.network.NetworkRegistry.INSTANCE.registerGuiHandler(com.dannyandson.tinyredstone.TinyRedstone.INSTANCE, new com.dannyandson.tinyredstone.blocks.chopper.ChopperGuiHandler());
+        net.minecraftforge.fml.common.registry.GameRegistry.addSmelting(Registration.SILICON_COMPOUND, new ItemStack(Registration.SILICON), 0.45f);
         // PORT-TODO: 1.16 used AddReloadListenerEvent to register Registration.TINY_BLOCK_OVERRIDES
         //            (the data-pack reload listener for tiny block overrides). 1.12.2 has no
         //            AddReloadListenerEvent; reattach via IResourceManagerReloadListener on the client

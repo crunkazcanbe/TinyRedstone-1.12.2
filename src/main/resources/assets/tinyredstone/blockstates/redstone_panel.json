@@ -1,10 +1,54 @@
 {
-  "variants": {
-    "facing=up": {"model": "tinyredstone:block/redstone_panel","x": 180},
-    "facing=north": {"model": "tinyredstone:block/redstone_panel", "x": -90},
-    "facing=east": {"model": "tinyredstone:block/redstone_panel", "x": 90, "y": -90},
-    "facing=south": {"model": "tinyredstone:block/redstone_panel","x": 90},
-    "facing=west": {"model": "tinyredstone:block/redstone_panel", "x": 90, "y": 90},
-    "facing=down": {"model": "tinyredstone:block/redstone_panel"}
+ "variants": {
+  "facing=down,has_panel_base=false": {
+   "model": "tinyredstone:redstone_panel"
+  },
+  "facing=down,has_panel_base=true": {
+   "model": "tinyredstone:redstone_panel"
+  },
+  "facing=east,has_panel_base=false": {
+   "model": "tinyredstone:redstone_panel",
+   "x": 90,
+   "y": -90
+  },
+  "facing=east,has_panel_base=true": {
+   "model": "tinyredstone:redstone_panel",
+   "x": 90,
+   "y": -90
+  },
+  "facing=north,has_panel_base=false": {
+   "model": "tinyredstone:redstone_panel",
+   "x": -90
+  },
+  "facing=north,has_panel_base=true": {
+   "model": "tinyredstone:redstone_panel",
+   "x": -90
+  },
+  "facing=south,has_panel_base=false": {
+   "model": "tinyredstone:redstone_panel",
+   "x": 90
+  },
+  "facing=south,has_panel_base=true": {
+   "model": "tinyredstone:redstone_panel",
+   "x": 90
+  },
+  "facing=up,has_panel_base=false": {
+   "model": "tinyredstone:redstone_panel",
+   "x": 180
+  },
+  "facing=up,has_panel_base=true": {
+   "model": "tinyredstone:redstone_panel",
+   "x": 180
+  },
+  "facing=west,has_panel_base=false": {
+   "model": "tinyredstone:redstone_panel",
+   "x": 90,
+   "y": 90
+  },
+  "facing=west,has_panel_base=true": {
+   "model": "tinyredstone:redstone_panel",
+   "x": 90,
+   "y": 90
   }
+ }
 }

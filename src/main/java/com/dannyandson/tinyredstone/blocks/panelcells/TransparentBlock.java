@@ -21,8 +21,11 @@ public class TransparentBlock extends TinyBlock {
 
         // PORT-TODO: 1.16 looked up a per-block texture override via the dropped codec system.
         //            For v0.1 transparent blocks just use their default texture.
-        if (sprite==null)
-            sprite = RenderHelper.getSprite(TEXTURE_TRANSPARENT_BLOCK);
+        if (sprite==null || sprite_top==null) {
+            TextureAtlasSprite[] s = madeFrom == null ? null : com.dannyandson.tinyredstone.blocks.MadeFrom.sprites(madeFrom, madeFromMeta);
+            sprite = s != null ? s[0] : RenderHelper.getSprite(TEXTURE_TRANSPARENT_BLOCK);
+            sprite_top = sprite;
+        }
 
         // 1.16 mutated a transient MatrixStack copy; in immediate-mode GL we push/pop to keep
         // the renderer's matrix unchanged after the cell draws (behavior parity).

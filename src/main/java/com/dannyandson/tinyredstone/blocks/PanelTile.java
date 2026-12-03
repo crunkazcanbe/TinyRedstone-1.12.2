@@ -1005,6 +1005,8 @@ public class PanelTile extends TileEntity implements ITickable {
             // PORT-TODO: 1.16 used Constants.BlockFlags.BLOCK_UPDATE (==3). 1.12.2 Forge has no Constants.BlockFlags,
             // so use the raw vanilla flag 3 (1=notify neighbors | 2=send to client) for notifyBlockUpdate.
             this.world.notifyBlockUpdate(pos,this.getBlockState(),this.getBlockState(), 3);
+        // upstream sync() ends with setChanged(): without it cell changes on an existing panel were never saved
+        this.markDirty();
     }
 
     protected void handleCrash(Exception e)

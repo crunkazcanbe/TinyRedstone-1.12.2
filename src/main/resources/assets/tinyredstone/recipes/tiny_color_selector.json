@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " YR",
+    " BL",
+    "W  "
+  ],
+  "key": {
+    "W": {
+      "item": "tinyredstone:redstone_wrench"
+    },
+    "Y": {
+      "item": "minecraft:dye",
+      "data": 11
+    },
+    "R": {
+      "item": "minecraft:dye",
+      "data": 1
+    },
+    "B": {
+      "item": "minecraft:dye",
+      "data": 4
+    },
+    "L": {
+      "item": "minecraft:dye",
+      "data": 0
+    }
+  },
+  "result": {
+    "item": "tinyredstone:tiny_color_selector"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "type": "forge:ore_shapeless",
+  "ingredients": [{"item": "minecraft:redstone_torch"}, {"item": "minecraft:repeater"}, {"type": "forge:ore_dict", "ore": "itemSilicon"}],
+  "result": {"item": "tinyredstone:logic_gate", "count": 4}
+}

@@ -29,9 +29,9 @@ public class PanelCoverItem extends PanelCellItem{
             NBTTagCompound itemNBT = stack.getTagCompound();
             NBTTagCompound madeFromTag = itemNBT.getCompoundTag("made_from");
             if (madeFromTag.hasKey("namespace")) {
-                fromBlockName = (new TextComponentTranslation("block." + madeFromTag.getString("namespace") + "." + madeFromTag.getString("path"))).getFormattedText();
+                fromBlockName = com.dannyandson.tinyredstone.blocks.MadeFrom.displayName(new net.minecraft.util.ResourceLocation(madeFromTag.getString("namespace"), madeFromTag.getString("path")), madeFromTag.getInteger("meta"));
+                return thisName + " (" + fromBlockName + ")";
             }
-            return thisName + " (" + fromBlockName + ")";
         }
 
         return super.getItemStackDisplayName(stack);
