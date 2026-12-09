@@ -28,6 +28,7 @@ public class Config {
     public static int CIRCUIT_MAX_ITERATION = 32;
     public static List<String> REDSTONE_WIRE_LIST = Arrays.asList("redstonepen:track", "cb_multipart:multipart");
     public static boolean ALLOW_WORLD_PLACEMENT = true;
+    public static boolean CREATIVE_PANEL_DROPS = true;
 
     private static Configuration config;
 
@@ -42,6 +43,10 @@ public class Config {
         // ---- feature ----
         JSON_BLUEPRINT = config.getBoolean("json_blueprint", CATEGORY_FEATURE, true,
                 "Should it be possible to export or import the blueprint as json? (default:true)");
+
+        CREATIVE_PANEL_DROPS = config.getBoolean("creative_panel_drops", CATEGORY_FEATURE, true,
+                "Should a panel containing components, a cover, or a custom color drop as an item when broken in creative mode?"
+                        + "\nThis prevents an accidental left click from permanently destroying a circuit. (default:true)");
 
         // ---- performance (server-side values in 1.16) ----
         TORCH_LIGHT = config.getBoolean("torch_light", CATEGORY_PERFORMANCE, false,

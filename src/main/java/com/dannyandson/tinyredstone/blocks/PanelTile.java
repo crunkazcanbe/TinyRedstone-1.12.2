@@ -1418,11 +1418,20 @@ public class PanelTile extends TileEntity implements ITickable {
     @CheckForNull
     public AxisAlignedBB getCellVoxelShape(PanelCellPos cellPos)
     {
+        List<AxisAlignedBB> boxes = new ArrayList<>();
+        addCellBoxes(cellPos, boxes);
+        AxisAlignedBB voxelShape = null;
+        for (AxisAlignedBB b : boxes) voxelShape = union(voxelShape, b);
+        return voxelShape;
+    }
+
+    /** 1.12: the separate boxes of a cell (1.16 kept them as one multi-box VoxelShape). */
+    public void addCellBoxes(PanelCellPos cellPos, List<AxisAlignedBB> out)
+    {
         if (cellPos!=null)
         {
             IPanelCell cell = cellPos.getIPanelCell();
             if (cell != null) {
-                AxisAlignedBB voxelShape = null;
                 EnumFacing thisFacing = this.getBlockState().getValue(net.minecraft.block.BlockDirectional.FACING);
                 PanelCellVoxelShape[] cellShapes = cell.getShapes(cellPos);
                 for (PanelCellVoxelShape cellShape : cellShapes) {
@@ -1435,33 +1444,53 @@ public class PanelTile extends TileEntity implements ITickable {
 
                     switch (thisFacing) {
                         case UP:
-                            voxelShape = union(voxelShape, box16(rowStart, 16 - levelEnd, 16 - columnEnd, rowEnd, 16 - levelStart, 16 - columnStart));
+                            out.add(box16(rowStart, 16 - levelEnd, 16 - columnEnd, rowEnd, 16 - levelStart, 16 - columnStart));
                             break;
                         case NORTH:
-                            voxelShape = union(voxelShape, box16(rowStart, 16 - columnEnd, levelStart, rowEnd, 16 - columnStart, levelEnd));
+                            out.add(box16(rowStart, 16 - columnEnd, levelStart, rowEnd, 16 - columnStart, levelEnd));
                             break;
                         case EAST:
-                            voxelShape = union(voxelShape, box16(16 - levelEnd, rowStart, columnStart, 16 - levelStart, rowEnd, columnEnd));
+                            out.add(box16(16 - levelEnd, rowStart, columnStart, 16 - levelStart, rowEnd, columnEnd));
                             break;
                         case SOUTH:
-                            voxelShape = union(voxelShape, box16(rowStart, columnStart, 16 - levelEnd, rowEnd, columnEnd, 16 - levelStart));
+                            out.add(box16(rowStart, columnStart, 16 - levelEnd, rowEnd, columnEnd, 16 - levelStart));
                             break;
                         case WEST:
-                            voxelShape = union(voxelShape, box16(levelStart, 16 - rowEnd, columnStart, levelEnd, 16 - rowStart, columnEnd));
+                            out.add(box16(levelStart, 16 - rowEnd, columnStart, levelEnd, 16 - rowStart, columnEnd));
                             break;
                         default: //DOWN
-                            voxelShape = union(voxelShape, box16(rowStart, levelStart, columnStart, rowEnd, levelEnd, columnEnd));
+                            out.add(box16(rowStart, levelStart, columnStart, rowEnd, levelEnd, columnEnd));
                     }
                 }
-                return voxelShape;
             }
         }
-        return null;
     }
 
     public void flagVoxelShapeUpdate()
     {
         voxelShape=null;
+        shapeBoxes=null;
+    }
+
+    private List<AxisAlignedBB> shapeBoxes = null;
+
+    /** 1.12: every box of the panel shape (base/cover + each cell part) so rays and entities can pass
+     * between cells, like 1.16's multi-box VoxelShape. getVoxelShape() is only their bounding box. */
+    public List<AxisAlignedBB> getShapeBoxes()
+    {
+        if (shapeBoxes == null || voxelShape == null) {
+            List<AxisAlignedBB> l = new ArrayList<>();
+            AxisAlignedBB all = getVoxelShape();
+            if (isCovered() || isCrashed()) l.add(all);
+            else {
+                if (hasBase()) l.add(PanelBlock.getBaseShape(this.getBlockState().getValue(net.minecraft.block.BlockDirectional.FACING)));
+                for (Integer index : cells.keySet())
+                    addCellBoxes(PanelCellPos.fromIndex(this, index), l);
+                if (l.isEmpty()) l.add(all);
+            }
+            shapeBoxes = l;
+        }
+        return shapeBoxes;
     }
 
     public void onBlockDestroy() {

@@ -69,6 +69,7 @@ public class PanelCellPos {
 
     public static PanelCellPos fromHitVec(PanelTile panelTile, EnumFacing panelFacing, RayTraceResult result) {
 
+        if (result == null) return null;   // look ray missed the panel (fake players, deployers)
         BlockPos pos = panelTile.getPos();
         EnumFacing rayTraceDirection = result.sideHit.getOpposite();
         Vec3d hitVec = result.hitVec.addVector((double)rayTraceDirection.getFrontOffsetX()*.001d,(double)rayTraceDirection.getFrontOffsetY()*.001d,(double)rayTraceDirection.getFrontOffsetZ()*.001d);

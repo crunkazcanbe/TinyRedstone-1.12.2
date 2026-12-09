@@ -91,6 +91,7 @@ public class PosInPanelCell extends PanelCellPos {
         // not compile until that property exists, so this is left as the explicit integration point.
         // Also note: 1.16 BlockRayTraceResult was converted to 1.12.2 RayTraceResult; getDirection()->
         // sideHit (field), getLocation()->hitVec (field), getStepX/Y/Z()->getFrontOffsetX/Y/Z().
+        if (result == null) return null;   // look ray missed the panel (fake players, deployers)
         EnumFacing panelFacing = panelTile.getBlockState().getValue(PanelBlock.FACING);
         EnumFacing rayTraceDirection = result.sideHit.getOpposite();
         Vec3d hitVec;

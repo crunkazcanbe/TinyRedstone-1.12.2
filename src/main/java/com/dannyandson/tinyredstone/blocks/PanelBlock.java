@@ -1,5 +1,7 @@
 package com.dannyandson.tinyredstone.blocks;
 
+import com.dannyandson.tinyredstone.Config;
+
 import com.dannyandson.tinyredstone.TinyRedstone;
 import com.dannyandson.tinyredstone.api.IColorablePanelCell;
 import com.dannyandson.tinyredstone.api.IPanelCell;
@@ -208,6 +210,41 @@ public class PanelBlock extends Block {
         // if there's no PanelTile, Minecraft is caching the shape for the block state
         // (used to calculate light blocking and collision queries without context).
         return new AxisAlignedBB(2/16d, 2/16d, 2/16d, 14/16d, 14/16d, 14/16d);
+    }
+
+    static AxisAlignedBB getBaseShape(EnumFacing facing) {
+        return BASE.get(facing);
+    }
+
+    /** 1.12: collide with each box (1.16 multi-box shape), not their bounding box. */
+    @SuppressWarnings("deprecation")
+    @Override
+    public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB entityBox, java.util.List<AxisAlignedBB> out, @Nullable net.minecraft.entity.Entity entity, boolean isActualState) {
+        TileEntity te = world.getTileEntity(pos);
+        if (te instanceof PanelTile) {
+            for (AxisAlignedBB b : ((PanelTile) te).getShapeBoxes())
+                addCollisionBoxToList(pos, entityBox, out, b);
+        } else super.addCollisionBoxToList(state, world, pos, entityBox, out, entity, isActualState);
+    }
+
+    /** 1.12: ray-trace each box and keep the nearest hit. With one big bounding box, a shallow (low angle)
+     * ray hit its side or top far from the aimed cell, so clicks went to empty space and were ignored. */
+    @SuppressWarnings("deprecation")
+    @Nullable
+    @Override
+    public RayTraceResult collisionRayTrace(IBlockState state, World world, BlockPos pos, net.minecraft.util.math.Vec3d start, net.minecraft.util.math.Vec3d end) {
+        TileEntity te = world.getTileEntity(pos);
+        if (!(te instanceof PanelTile)) return super.collisionRayTrace(state, world, pos, start, end);
+        RayTraceResult best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (AxisAlignedBB b : ((PanelTile) te).getShapeBoxes()) {
+            RayTraceResult r = rayTrace(pos, start, end, b);
+            if (r != null) {
+                double d = r.hitVec.squareDistanceTo(start);
+                if (d < bestDist) { bestDist = d; best = r; }
+            }
+        }
+        return best;
     }
 
     @SuppressWarnings("deprecation")
@@ -427,13 +464,15 @@ public class PanelBlock extends Block {
             panelTile = (PanelTile) te;
             panelTile.onBlockDestroy();
         }
-        if(!player.isCreative() && (panelTile==null || panelTile.hasBase() || panelTile.getCellCount()>0)) {
+        // upstream #153: in creative a panel with components drops (with its contents) instead of being voided
+        boolean creativeDrop = player.isCreative() && panelTile != null && Config.CREATIVE_PANEL_DROPS && panelTile.getCellCount() > 0;
+        if(creativeDrop || (!player.isCreative() && (panelTile==null || panelTile.hasBase() || panelTile.getCellCount()>0))) {
             // PORT-TODO: 1.16 used DyeColor.GRAY.getColorValue(); 1.12.2 EnumDyeColor has no
             // getColorValue(). Using getColorComponentValues-derived packed int via
             // EnumDyeColor.GRAY.getColorValue() equivalent is unavailable; comparing against the
             // gray packed color constant. panelTile.Color is the packed int field on PanelTile.
             ItemStack itemstack =
-                    (panelTile.getCellCount()>0||panelTile.Color!=EnumDyeColor.GRAY.getColorValue()||panelTile.panelCover!=null)
+                    (panelTile != null && (panelTile.getCellCount()>0||panelTile.Color!=EnumDyeColor.GRAY.getColorValue()||panelTile.panelCover!=null))
                             ? getItemWithNBT(worldIn, pos, state)
                             : new ItemStack(this);
             if(itemstack != null) {
@@ -486,6 +525,8 @@ public class PanelBlock extends Block {
                 // contract exposes getPlayerCollisionHitResult()-style RayTraceResult. Build the
                 // hit result from the activation hit vector / face for the panel cell lookup.
                 RayTraceResult result = panelTile.getPlayerCollisionHitResult(player);
+                if (result == null)   // the player's look ray missed (fake player / deployer): use the click itself
+                    result = new RayTraceResult(new net.minecraft.util.math.Vec3d(pos.getX() + hitX, pos.getY() + hitY, pos.getZ() + hitZ), hitFace, pos);
                 PosInPanelCell posInPanelCell = PosInPanelCell.fromHitVec(panelTile, pos, result);
                 Item heldItem = player.getHeldItem(hand).getItem();
 

@@ -16,7 +16,7 @@ apply plugin: 'net.minecraftforge.gradle'
 
 tasks.withType(JavaCompile) { options.encoding = 'UTF-8' }
 
-version = '0.2.0'
+version = '0.2.1'
 group = 'com.dannyandson.tinyredstone'
 archivesBaseName = 'Tiny_Redstone_Legacy'
 
