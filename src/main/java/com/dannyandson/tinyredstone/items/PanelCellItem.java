@@ -30,10 +30,10 @@ public class PanelCellItem extends AbstractPanelCellItem {
     @Override
     public  void  addInformation(ItemStack stack, @Nullable World world, List<String> list, ITooltipFlag flags) {
         if (GuiScreen.isShiftKeyDown()) {
-            list.add(new TextComponentTranslation("message.item.redstone_panel_cell")
-                    .setStyle(new Style().setColor(TextFormatting.GRAY)).getFormattedText());
-            list.add(new TextComponentTranslation("message." + this.getUnlocalizedName())
-                    .setStyle(new Style().setColor(TextFormatting.RED)).getFormattedText());
+            for (String l : new TextComponentTranslation("message.item.redstone_panel_cell").getUnformattedText().split("\\\\n"))
+                list.add(TextFormatting.GRAY + l);
+            for (String l : new TextComponentTranslation("message." + this.getUnlocalizedName()).getUnformattedText().split("\\\\n"))
+                list.add(TextFormatting.RED + l);
         } else
             list.add(new TextComponentTranslation("tinyredstone.tooltip.press_shift")
                     .setStyle(new Style().setColor(TextFormatting.DARK_GRAY)).getFormattedText());

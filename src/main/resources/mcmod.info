@@ -5,7 +5,7 @@
   "version": "${version}",
   "mcversion": "1.12.2",
   "url": "https://github.com/dannydjdk/Tiny-Redstone",
-  "authorList": ["dannydjdk (Tiny Redstone)", "Pride (1.12.2 port)"],
+  "authorList": ["dannydjdk (Tiny Redstone)", "crunkazcanbe (1.12.2 port)"],
   "credits": "Tiny Redstone by dannydjdk (GPL-3.0-or-later). Made with AI (Claude Opus 5.5), directed by Josie.",
   "dependencies": []
 }]

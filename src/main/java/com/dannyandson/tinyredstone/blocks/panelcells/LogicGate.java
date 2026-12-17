@@ -3,8 +3,6 @@ package com.dannyandson.tinyredstone.blocks.panelcells;
 import com.dannyandson.tinyredstone.TinyRedstone;
 import com.dannyandson.tinyredstone.api.IPanelCell;
 import com.dannyandson.tinyredstone.blocks.*;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
@@ -49,7 +47,6 @@ public class LogicGate implements IPanelCell {
     /** facing: 0..3 quarter-turns CW (rotate wrench / menu) — rotates I/O + the face texture */
     private int rotation = 0;
 
-    private static final float H = 0.25f; // slab height (comparator-style 3D)
 
     private Side rot(Side s) {
         Side r = s;
@@ -57,46 +54,30 @@ public class LogicGate implements IPanelCell {
         return r;
     }
 
-    private ResourceLocation topTexture() {
-        return new ResourceLocation(TinyRedstone.MODID, "block/gate_" + type.name().toLowerCase());
-    }
-
     @Override
     public void render(float partialTicks, int combinedLight, float alpha) {
-        TextureAtlasSprite side = RenderHelper.getSprite(PanelTileRenderer.TEXTURE);
-        int topLight = output ? 0xF000F0 : combinedLight; // glow when on
-
-        GlStateManager.translate(0, 0, H);
-
-        // top face, spun about the cell centre so the art faces the gate's current rotation
-        GlStateManager.pushMatrix();
-        GlStateManager.translate(0.5f, 0.5f, 0f);
-        GlStateManager.rotate(rotation * 90f, 0f, 0f, 1f);
-        GlStateManager.translate(-0.5f, -0.5f, 0f);
-        String pr = type.prSurface();
-        if (pr != null && net.minecraftforge.fml.common.Loader.isModLoaded("projectred-integration")) {
-            // reuse Project Red's REAL gate face: circuit-board base + the printed gate surface
-            TextureAtlasSprite base = RenderHelper.getSprite(new ResourceLocation("projectred", "blocks/integration/base"));
-            TextureAtlasSprite face = RenderHelper.getSprite(new ResourceLocation("projectred", "blocks/integration/surface/" + pr + "-0"));
-            RenderHelper.drawRectangle(0, 1, 0, 1, base.getMinU(), base.getMaxU(), base.getMaxV(), base.getMinV(), topLight, 0xFFFFFF, alpha);
-            GlStateManager.translate(0, 0, 0.002f);
-            RenderHelper.drawRectangle(0, 1, 0, 1, face.getMinU(), face.getMaxU(), face.getMaxV(), face.getMinV(), topLight, 0xFFFFFF, alpha);
-        } else {
-            TextureAtlasSprite top = RenderHelper.getSprite(topTexture());
-            RenderHelper.drawRectangle(0, 1, 0, 1, top.getMinU(), top.getMaxU(), top.getMaxV(), top.getMinV(), topLight, 0xFFFFFF, alpha);
-        }
-        GlStateManager.popMatrix();
-
-        // four side walls
-        GlStateManager.rotate(90, 1, 0, 0);
-        GlStateManager.translate(0, -H, 0);
-        RenderHelper.drawRectangle(0, 1, 0, H, side.getMinU(), side.getMaxU(), side.getMaxV(), side.getMinV(), combinedLight, 0xFFFFFF, alpha);
-        for (int i = 0; i < 3; i++) {
-            GlStateManager.rotate(90, 0, 1, 0);
-            GlStateManager.translate(0, 0, 1);
-            RenderHelper.drawRectangle(0, 1, 0, H, side.getMinU(), side.getMaxU(), side.getMaxV(), side.getMinV(), combinedLight, 0xFFFFFF, alpha);
-        }
+        PRGateRenderer.render(this, rotation, partialTicks, combinedLight, alpha);
     }
+
+    // ---- render-side state (client only, never saved) ----
+    private int seenCounter = Integer.MIN_VALUE;
+    private long seenAt;
+
+    /** 0..1 timer progress, advanced locally between syncs so PR's pointer sweeps smoothly. */
+    double pointerFraction(float partialTicks, int period) {
+        World w = net.minecraft.client.Minecraft.getMinecraft().world;
+        long now = w == null ? 0 : w.getTotalWorldTime();
+        if (tickCounter != seenCounter) { seenCounter = tickCounter; seenAt = now; }
+        double t = tickCounter + (now - seenAt) + partialTicks;
+        return (t % Math.max(1, period)) / Math.max(1, period);
+    }
+
+    boolean isOutputOn() { return output; }
+    boolean inBack() { return prevBack; }
+    boolean inLeft() { return prevLeft; }
+    boolean inRight() { return prevRight; }
+    int getCounterValue() { return counterValue; }
+    int getPulseRemaining() { return pulseRemaining; }
 
     @Override
     public boolean neighborChanged(PanelCellPos cellPos) {
@@ -198,9 +179,11 @@ public class LogicGate implements IPanelCell {
     @Override
     public boolean tick(PanelCellPos cellPos) {
         boolean changed = (pendingTarget != output);
+        int before = (prevBack ? 1 : 0) | (prevLeft ? 2 : 0) | (prevRight ? 4 : 0);
         output = pendingTarget;
         pendingTarget = computeTarget(cellPos);
-        return changed;
+        int after = (prevBack ? 1 : 0) | (prevLeft ? 2 : 0) | (prevRight ? 4 : 0);
+        return changed || before != after; // input change resyncs the client (lit wires / torches)
     }
 
     private int strength() { return Math.max(1, Math.min(15, outputStrength)); }

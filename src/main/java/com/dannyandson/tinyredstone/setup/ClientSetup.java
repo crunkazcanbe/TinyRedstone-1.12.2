@@ -78,21 +78,12 @@ public class ClientSetup extends ModSetup {
 
         event.getMap().registerSprite(ToolbarOverlay.TEXTURE_ROTATION_LOCK);
 
-        // Logic Gate: hand-drawn fallback top-face per gate type (used when Project Red isn't present)
+        // Logic Gate: own top art (stretching cell / segment display / dec counter) + the Project Red 3D gate parts
         for (GateType gt : GateType.values()) {
             event.getMap().registerSprite(new net.minecraft.util.ResourceLocation(
                     TinyRedstone.MODID, "block/gate_" + gt.name().toLowerCase()));
         }
-        // Reuse Project Red's REAL gate faces (board base + per-gate surface) when it's installed
-        if (net.minecraftforge.fml.common.Loader.isModLoaded("projectred-integration")) {
-            event.getMap().registerSprite(new net.minecraft.util.ResourceLocation("projectred", "blocks/integration/base"));
-            for (GateType gt : GateType.values()) {
-                String pr = gt.prSurface();
-                if (pr != null) {
-                    event.getMap().registerSprite(new net.minecraft.util.ResourceLocation(
-                            "projectred", "blocks/integration/surface/" + pr + "-0"));
-                }
-            }
-        }
+        for (String n : com.dannyandson.tinyredstone.blocks.panelcells.PRGateRenderer.SPRITES)
+            event.getMap().registerSprite(new net.minecraft.util.ResourceLocation(TinyRedstone.MODID, "block/pr/" + n));
     }
 }

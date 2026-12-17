@@ -48,7 +48,7 @@ public class RedstoneWrench extends Item {
     @Override
     public  void  addInformation(ItemStack stack, @Nullable World world, List<String> list, ITooltipFlag flags)
     {
-        list.add(new TextComponentTranslation("message.item.redstone_wrench").getFormattedText());
+        list.addAll(java.util.Arrays.asList(new TextComponentTranslation("message.item.redstone_wrench").getFormattedText().split("\\\\n")));
     }
 
     public boolean canPlayerBreakBlockWhileHolding(IBlockState state, World worldIn, BlockPos pos, EntityPlayer player) {

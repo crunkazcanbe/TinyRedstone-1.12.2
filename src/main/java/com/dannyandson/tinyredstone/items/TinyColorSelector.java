@@ -13,6 +13,6 @@ public class TinyColorSelector extends RedstoneWrench {
     @Override
     public  void  addInformation(ItemStack stack, @Nullable World world, List<String> list, ITooltipFlag flags)
     {
-        list.add(new TextComponentTranslation("message.item.tiny_color_selector").getFormattedText());
+        list.addAll(java.util.Arrays.asList(new TextComponentTranslation("message.item.tiny_color_selector").getFormattedText().split("\\\\n")));
     }
 }

@@ -26,7 +26,7 @@ public class PanelItem extends ItemBlock {
     @Override
     public  void  addInformation(ItemStack stack, @Nullable World world, List<String> list, ITooltipFlag flags)
     {
-        list.add(new TextComponentTranslation("message.item.redstone_panel").getFormattedText());
+        list.addAll(java.util.Arrays.asList(new TextComponentTranslation("message.item.redstone_panel").getFormattedText().split("\\\\n")));
     }
 
     @Override

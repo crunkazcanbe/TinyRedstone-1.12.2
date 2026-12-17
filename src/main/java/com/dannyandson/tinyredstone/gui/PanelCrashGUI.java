@@ -45,7 +45,7 @@ public class PanelCrashGUI extends GuiScreen {
 
         TextComponentTranslation crashTextComponent = new TextComponentTranslation((panelTile.isCrashed()) ? "tinyredstone.gui.crash.msg" : "tinyredstone.gui.overflow.msg");
         int lineY = top;
-        for (String line : crashTextComponent.getFormattedText().split("\n", 5)) {
+        for (String line : crashTextComponent.getFormattedText().split("\\\\n|\n", 5)) {
             modWidgets.add(new ModWidget(relX + 6, lineY, WIDTH - 2, 10, new TextComponentString(line)));
             lineY += 10;
         }
